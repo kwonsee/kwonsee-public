@@ -23,6 +23,8 @@
 - `www.kwonsee.com`은 Cloudflare 프록시를 거친다. 관리자만 쓰는 화면(`/admin/game`, `/admin/persona`, `/admin/report`, `/mail`)은 Zero Trust의 `kwonsee-studio` 앱(Self-hosted)이 주소 앞에서 한 번 더 막는다. 하위 주소도 함께 막힌다. 관리자 전용 화면을 새로 만들면 이 앱에 경로를 추가한다.
 - 라운지(`/admin`)는 2팀 팀원도 쓰므로 `kwonsee-studio`에 넣지 않는다.
 - `kwonsee-studio`는 화면 주소만 막는다. Vercel 기본 주소로 열거나 API를 직접 부르면 거치지 않으므로, 관리자 데이터는 반드시 백엔드에서 권한을 확인한다.
+- `kwonsee-admin`과 `kwonsee-studio`는 이메일 PIN 다음에 MFA(휴대폰 인증 앱 또는 보안 키)를 한 번 더 요구하고, 24시간 동안 유지한다. 두 앱이 정책 하나를 함께 쓰므로 MFA는 정책이 아니라 앱마다 켠다. 기기는 Cloudflare App Launcher의 Account에서 등록하고, 잃어버리면 대시보드의 사용자 화면에서 지운 뒤 다시 등록한다.
+- Cloudflare는 PIN이 틀려도 "That account does not have access"를 보여 준다. 이 문구가 나오면 정책을 고치기 전에 가장 최근 메일의 PIN을 넣었는지부터 확인한다.
 - PIN을 받는 이메일(`CF_ACCESS_ADMIN_EMAIL`)은 2팀 회원이기도 해서, 멤버십으로 로그인하면 팀원 권한만 갖는다. 그래서 이 이메일은 `ADMIN_EMAILS`에 넣지 않는다.
 - `ADMIN_EMAILS`의 계정은 멤버십 로그인(Google, 이메일·비밀번호)으로 들어오지 못한다. `public.users` 명단에 넣으면 이 제한이 풀리므로 넣지 않는다.
 
