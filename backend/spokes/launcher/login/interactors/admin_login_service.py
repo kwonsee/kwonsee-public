@@ -30,11 +30,10 @@ class AdminLoginService:
         self.client_secret = (os.getenv("CF_ACCESS_CLIENT_SECRET") or "").strip()
         self.issuer = (os.getenv("CF_ACCESS_ISSUER") or "").strip().rstrip("/")
         self.supabase_secret_key = (os.getenv("SUPABASE_SECRET_KEY") or "").strip()
-        self.admin_emails = {
-            email.strip().lower()
-            for email in (os.getenv("ADMIN_EMAILS") or "").split(",")
-            if email.strip()
-        }
+        # Cloudflare 에서 PIN 을 받는 이메일. 멤버십 회원의 이메일이어도 된다
+        self.login_email = (os.getenv("CF_ACCESS_ADMIN_EMAIL") or "").strip().lower()
+        # 로그인하면 이 관리자 계정(ADMIN_EMAILS 의 첫 번째)의 세션을 만든다
+        self.admin_email = (os.getenv("ADMIN_EMAILS") or "").split(",")[0].strip().lower()
         if not all(
             (
                 self.supabase_url,
@@ -43,7 +42,8 @@ class AdminLoginService:
                 self.client_id,
                 self.client_secret,
                 self.issuer,
-                self.admin_emails,
+                self.login_email,
+                self.admin_email,
             )
         ):
             raise HTTPException(
@@ -79,7 +79,7 @@ class AdminLoginService:
     async def finish_admin_login(
         self, auth_code: str, code_verifier: str, redirect_to: str
     ) -> LoginResult:
-        """Cloudflare 가 확인한 이메일이 관리자일 때만 세션을 만든다."""
+        """Cloudflare 가 확인한 이메일이 관리자 로그인용일 때만 관리자 계정의 세션을 만든다."""
         self._require_redirect_url(redirect_to)
         response = await self._post(
             f"{self.issuer}/token",
@@ -93,9 +93,9 @@ class AdminLoginService:
             auth=(self.client_id, self.client_secret),
         )
         email = self._verified_email(response)
-        if email not in self.admin_emails:
+        if email != self.login_email:
             raise HTTPException(status_code=403, detail="관리자 계정이 아닙니다.")
-        return await self._create_session(email)
+        return await self._create_session(self.admin_email)
 
     def _verified_email(self, response: httpx.Response) -> str:
         """id_token 의 발급자·대상·만료 시간을 확인하고 이메일을 꺼낸다.
