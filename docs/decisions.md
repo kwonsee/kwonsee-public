@@ -19,7 +19,10 @@
 - 멤버십은 회원 명단 `public.users`에 이메일이 있는 계정만 로그인할 수 있다. Google 로그인을 시도하면 Supabase 인증 계정이 저절로 생기므로 인증 계정 유무로는 판단하지 않는다. 명단에 없으면 백엔드가 403으로 거절하고 토큰을 내주지 않는다. 이메일 로그인도 같은 기준이다.
 - 2팀이 아닌 회원의 권한은 `basic`이다. 로그인하면 홈으로 가고 라운지와 작업장에는 들어가지 못한다.
 - 비밀번호는 Supabase Auth에만 저장한다. 로그인한 회원은 누구나 `/account/password`에서 바꾼다(`POST /workspace/password`). 바꾸면 Supabase가 다른 로그인을 끊으므로, 지금 쓰는 로그인 토큰으로 바꿔야 로그인이 유지된다.
-- 관리자는 Cloudflare Zero Trust의 `kwonsee-admin` 앱(SaaS, OIDC)에서 이메일로 받은 일회용 PIN으로 확인한다. 사이트가 Cloudflare 프록시를 거치지 않으므로 주소 앞을 막는 방식 대신 OIDC를 쓴다. 백엔드가 `CF_ACCESS_ADMIN_EMAIL`과 같은지 한 번 더 확인한 뒤 `ADMIN_EMAILS`의 첫 번째 계정으로 Supabase 세션을 만들어, 그 뒤의 권한 확인과 로그인 연장은 멤버십과 같다. 설정은 `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `CF_ACCESS_ISSUER`, `CF_ACCESS_ADMIN_EMAIL`에 둔다.
+- 관리자는 Cloudflare Zero Trust의 `kwonsee-admin` 앱(SaaS, OIDC)에서 이메일로 받은 일회용 PIN으로 확인한다. 주소 앞을 막는 방식만으로는 백엔드(`kwonsee.vercel.app`)가 관리자를 알 수 없으므로 OIDC를 쓴다. 백엔드가 `CF_ACCESS_ADMIN_EMAIL`과 같은지 한 번 더 확인한 뒤 `ADMIN_EMAILS`의 첫 번째 계정으로 Supabase 세션을 만들어, 그 뒤의 권한 확인과 로그인 연장은 멤버십과 같다. 설정은 `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `CF_ACCESS_ISSUER`, `CF_ACCESS_ADMIN_EMAIL`에 둔다.
+- `www.kwonsee.com`은 Cloudflare 프록시를 거친다. 관리자만 쓰는 화면(`/admin/game`, `/admin/persona`, `/admin/report`, `/mail`)은 Zero Trust의 `kwonsee-studio` 앱(Self-hosted)이 주소 앞에서 한 번 더 막는다. 하위 주소도 함께 막힌다. 관리자 전용 화면을 새로 만들면 이 앱에 경로를 추가한다.
+- 라운지(`/admin`)는 2팀 팀원도 쓰므로 `kwonsee-studio`에 넣지 않는다.
+- `kwonsee-studio`는 화면 주소만 막는다. Vercel 기본 주소로 열거나 API를 직접 부르면 거치지 않으므로, 관리자 데이터는 반드시 백엔드에서 권한을 확인한다.
 - PIN을 받는 이메일(`CF_ACCESS_ADMIN_EMAIL`)은 2팀 회원이기도 해서, 멤버십으로 로그인하면 팀원 권한만 갖는다. 그래서 이 이메일은 `ADMIN_EMAILS`에 넣지 않는다.
 - `ADMIN_EMAILS`의 계정은 멤버십 로그인(Google, 이메일·비밀번호)으로 들어오지 못한다. `public.users` 명단에 넣으면 이 제한이 풀리므로 넣지 않는다.
 
