@@ -1,0 +1,9 @@
+# 로컬 전용: Vercel 용량 제한(500MB) 때문에 배포에서 제외한 패키지
+# 설치: pip install -r requirements-local.txt
+-r requirements.txt
+xgboost
+# 로컬 실습용 DB 연결 (배포된 코드는 쓰지 않음)
+sqlalchemy[asyncio]
+asyncpg
+redis
+neo4j
