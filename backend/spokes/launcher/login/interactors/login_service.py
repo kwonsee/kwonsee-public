@@ -80,14 +80,6 @@ class loginService:
         구글 로그인을 시도하면 Supabase 인증 계정이 저절로 생기므로, 인증 계정이 있는지로는 판단하지 않는다.
         """
         login_email = (email or "").strip().lower()
-        # 임시: 관리자 로그인(Cloudflare Zero Trust)이 완성되면 이 예외를 없앤다.
-        admin_emails = {
-            admin_email.strip().lower()
-            for admin_email in (os.getenv("ADMIN_EMAILS") or "").split(",")
-        }
-        if login_email and login_email in admin_emails:
-            return
-
         secret_key = (os.getenv("SUPABASE_SECRET_KEY") or "").strip()
         if not secret_key:
             raise HTTPException(status_code=503, detail="Supabase 설정이 누락되었습니다.")

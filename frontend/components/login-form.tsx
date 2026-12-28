@@ -6,7 +6,7 @@ import type { FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { apiUrl } from "@/lib/api"
-import { startGoogleLogin } from "@/lib/google-login"
+import { startRedirectLogin, type LoginProvider } from "@/lib/redirect-login"
 import { readTokens } from "@/lib/session-renewal"
 import { homePath, requestAccessLevel } from "@/lib/workspace-access"
 import { useSessionStore } from "@/stores/session-store"
@@ -96,13 +96,13 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     }
   }
 
-  async function handleGoogleLogin() {
+  async function handleRedirectLogin(provider: LoginProvider) {
     setError(null)
     setLoading(true)
     try {
-      await startGoogleLogin()
+      await startRedirectLogin(provider)
     } catch {
-      setError("Google 로그인을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      setError("로그인을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.")
       setLoading(false)
     }
   }
@@ -114,7 +114,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
           <FieldGroup>
             <h1 className="text-2xl font-bold">멤버십 로그인</h1>
             <Field>
-              <Button type="button" onClick={handleGoogleLogin} disabled={loading} className={membershipButtonClass}>
+              <Button type="button" onClick={() => handleRedirectLogin("google")} disabled={loading} className={membershipButtonClass}>
                 멤버십
               </Button>
               <FieldDescription className="text-center">
@@ -154,8 +154,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
             </Field>
             <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">관리자 전용</FieldSeparator>
             <Field>
-              <Button type="button" variant="outline" disabled>
-                관리자 (준비 중)
+              <Button type="button" variant="outline" onClick={() => handleRedirectLogin("admin")} disabled={loading}>
+                관리자
               </Button>
             </Field>
             <Link href="/" className="text-center text-sm underline underline-offset-4">

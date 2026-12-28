@@ -22,7 +22,10 @@ from spokes.launcher.feature.adapter.feature_controller import (
     router as feature_router,
 )
 from spokes.launcher.login.adapter.login_controller import router as login_router
-from spokes.launcher.login.interactors.login_service import loginService, supabase_config
+from spokes.launcher.login.interactors.login_service import (
+    loginService,
+    supabase_config,
+)
 from spokes.launcher.mail.adapter.inbound.api.v1.router.mail_router import (
     router as mail_router,
 )

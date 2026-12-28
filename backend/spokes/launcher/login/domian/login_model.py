@@ -21,6 +21,21 @@ class GoogleCallbackRequest(BaseModel):
     code_verifier: str
 
 
+class AdminLoginRequest(BaseModel):
+    redirect_to: str       # 로그인 후 돌아올 프론트의 /auth/admin/callback 주소
+
+
+class AdminLoginStart(BaseModel):
+    authorize_url: str     # 브라우저가 이동할 Cloudflare Zero Trust 로그인 주소
+    code_verifier: str     # 콜백에서 같은 브라우저인지 확인하는 일회용 값 (PKCE)
+
+
+class AdminCallbackRequest(BaseModel):
+    auth_code: str
+    code_verifier: str
+    redirect_to: str       # 로그인을 시작할 때 보낸 주소와 같아야 한다
+
+
 class LoginUser(BaseModel):
     id: str
     email: str | None
