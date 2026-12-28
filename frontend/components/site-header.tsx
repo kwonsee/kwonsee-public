@@ -19,6 +19,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isLoggedIn = useSessionStore((state) => Boolean(state.session));
   const isMember = useSessionStore((state) => state.session?.accessLevel === "member");
+  const isBasic = useSessionStore((state) => state.session?.accessLevel === "basic");
   // 팀원에게는 모든 화면에서, 관리자에게는 작업장에서만 타이타닉·CCTV 메뉴를 숨긴다.
   const showProjects = !isMember && pathname !== "/workshop";
 
@@ -58,10 +59,12 @@ export function SiteHeader() {
                 챗봇
               </Link>
             )}
-            <Link href="/admin" className="inline-flex items-center gap-1.5 font-medium hover:underline">
-              <Sofa className="size-[13pt]" strokeWidth={1.75} aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">라운지</span>
-            </Link>
+            {!isBasic && (
+              <Link href="/admin" className="inline-flex items-center gap-1.5 font-medium hover:underline">
+                <Sofa className="size-[13pt]" strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">라운지</span>
+              </Link>
+            )}
           </>
         )}
         <ThemeToggle />

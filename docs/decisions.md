@@ -13,11 +13,18 @@
 - import는 `backend` 폴더를 기준으로 `spokes.…`, `shared.…`로 쓴다. 서버를 `backend` 폴더에서 `main:app`으로 실행하므로 `backend.`를 앞에 붙이면 켜지지 않는다.
 - 경찰서 좌표와 그 좌표로 만든 파일(`police_station.csv`, `_police_station.csv`, `merge.csv`, `seoul_map.html`)은 공개 저장소에 올리지 않는다.
 
+## 로그인 투 트랙
+
+- 로그인은 멤버십(Google, Supabase 토큰)과 관리자(Cloudflare Zero Trust, 준비 중)로 나눈다.
+- 멤버십은 회원 명단 `public.users`에 이메일이 있는 계정만 로그인할 수 있다. Google 로그인을 시도하면 Supabase 인증 계정이 저절로 생기므로 인증 계정 유무로는 판단하지 않는다. 명단에 없으면 백엔드가 403으로 거절하고 토큰을 내주지 않는다. 이메일 로그인도 같은 기준이다.
+- 2팀이 아닌 회원의 권한은 `basic`이다. 로그인하면 홈으로 가고 라운지와 작업장에는 들어가지 못한다.
+- `ADMIN_EMAILS`의 관리자는 Zero Trust가 완성될 때까지만 멤버십 로그인으로 들어온다. 완성되면 `require_membership`의 예외를 없앤다.
+
 ## 라운지와 작업장
 
 - 작업장(작업실)의 백엔드 코드는 모두 `backend/spokes/workspace/teamroom`에 둔다. API 주소는 `/workspace/...` 그대로다.
 - 로그인 토큰은 브라우저 저장소에 두지 않고 화면 메모리에만 둔다(새로고침하면 다시 로그인). 창이 열려 있으면 끝나기 5분 전에 `POST /login/refresh`로 연장한다. 백엔드가 401로 거절할 때만 로그아웃하고, 연결 문제(502)면 로그인을 유지하고 다시 시도한다.
-- 라운지(`/admin`)는 관리자와 2팀 팀원이 함께 본다. 직원 페이지(메일, 주소록, 페르소나)는 관리자만 들어간다. 로그인하면 관리자는 라운지로, 팀원은 작업장(`/workshop`)으로 간다.
+- 라운지(`/admin`)는 관리자와 2팀 팀원이 함께 본다. 직원 페이지(메일, 주소록, 페르소나)는 관리자만 들어간다. 로그인하면 관리자는 라운지로, 2팀 팀원은 작업장(`/workshop`)으로 간다.
 - 팀원이 고른 이름과 캐릭터는 `public.users`의 `workshop_name`, `workshop_character`에 저장한다. 명단과 주소록의 실명(`name`)은 바꾸지 않는다. 비어 있으면 `name`과 방의 기본 캐릭터를 쓴다.
 - 저장(`POST /workspace/profile`)은 로그인 토큰의 이메일로 찾은 본인 행만 바꾼다.
 - 방 배정은 `workspace_service.py`의 `WORKSHOP_SEATS`에 회원 번호로 적는다. 저장소가 공개라 실명은 코드에 쓰지 않는다.

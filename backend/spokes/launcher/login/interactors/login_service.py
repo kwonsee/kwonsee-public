@@ -13,6 +13,9 @@ from ..domian.login_model import GoogleLoginStart, LoginResult, LoginUser
 
 ENV_PATH = Path(__file__).resolve().parents[4] / ".env"
 
+# 멤버십 회원 명단
+MEMBER_TABLE = "users"
+
 # Supabase 의 Redirect URLs 와 같아야 한다
 GOOGLE_REDIRECT_URLS = {
     "http://127.0.0.1:5173/auth/callback",
@@ -61,13 +64,55 @@ class loginService:
         )
 
     async def finish_google_login(self, auth_code: str, code_verifier: str) -> LoginResult:
-        """콜백으로 받은 코드를 Supabase 에서 확인하고 세션으로 바꾼다."""
+        """콜백으로 받은 코드를 Supabase 에서 확인하고, 멤버십 명단에 있는 계정만 세션으로 바꾼다."""
         response = await self._request_token(
             "pkce", {"auth_code": auth_code, "code_verifier": code_verifier}
         )
-        return self._login_result(
+        result = self._login_result(
             response, "Google 로그인에 실패했습니다. 다시 시도해 주세요."
         )
+        await self.require_membership(result.user.email)
+        return result
+
+    async def require_membership(self, email: str | None) -> None:
+        """회원 명단(public.users)에 있는 이메일이 아니면 403 으로 막는다.
+
+        구글 로그인을 시도하면 Supabase 인증 계정이 저절로 생기므로, 인증 계정이 있는지로는 판단하지 않는다.
+        """
+        login_email = (email or "").strip().lower()
+        # 임시: 관리자 로그인(Cloudflare Zero Trust)이 완성되면 이 예외를 없앤다.
+        admin_emails = {
+            admin_email.strip().lower()
+            for admin_email in (os.getenv("ADMIN_EMAILS") or "").split(",")
+        }
+        if login_email and login_email in admin_emails:
+            return
+
+        secret_key = (os.getenv("SUPABASE_SECRET_KEY") or "").strip()
+        if not secret_key:
+            raise HTTPException(status_code=503, detail="Supabase 설정이 누락되었습니다.")
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(
+                    f"{self.supabase_url}/rest/v1/{MEMBER_TABLE}",
+                    headers={"apikey": secret_key},
+                    params={"select": "email"},
+                )
+        except httpx.HTTPError as exc:
+            raise HTTPException(
+                status_code=502, detail="멤버십 명단을 확인하지 못했습니다."
+            ) from exc
+        if response.status_code >= 400:
+            raise HTTPException(
+                status_code=502, detail="멤버십 명단을 확인하지 못했습니다."
+            )
+        member_emails = {
+            str(row.get("email") or "").strip().lower() for row in response.json()
+        }
+        if not login_email or login_email not in member_emails:
+            raise HTTPException(
+                status_code=403, detail="멤버십에 등록된 계정이 아닙니다."
+            )
 
     async def refresh_login(self, refresh_token: str) -> LoginResult:
         """로그인이 끝나기 전에 새 토큰을 받는다. 거절되면 401, 일시적인 문제면 502 를 돌려준다."""

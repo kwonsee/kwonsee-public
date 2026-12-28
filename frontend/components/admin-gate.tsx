@@ -9,15 +9,16 @@ import { useSessionStore } from "@/stores/session-store";
 export function AdminGate({ children, allowMember = false }: { children: ReactNode; allowMember?: boolean }) {
   const session = useSessionStore((state) => state.session);
 
-  if (session && (allowMember || session.accessLevel === "admin")) return children;
+  const isBasic = session?.accessLevel === "basic";
+  if (session && (session.accessLevel === "admin" || (allowMember && !isBasic))) return children;
 
   return (
     <main className="flex min-h-[calc(100svh-5rem)] flex-1 flex-col items-center justify-center gap-4 bg-muted/50 p-6">
       {session ? (
         <>
-          <p className="text-muted-foreground">이 화면은 관리자만 들어갈 수 있습니다.</p>
+          <p className="text-muted-foreground">이 화면은 {allowMember ? "관리자와 팀원만" : "관리자만"} 들어갈 수 있습니다.</p>
           <Button asChild>
-            <Link href="/admin">라운지로 돌아가기</Link>
+            <Link href={isBasic ? "/" : "/admin"}>{isBasic ? "홈으로" : "라운지로 돌아가기"}</Link>
           </Button>
         </>
       ) : (

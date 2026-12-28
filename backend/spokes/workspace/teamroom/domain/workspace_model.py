@@ -10,8 +10,9 @@ class WorkspaceModel:
 
 
 class WorkspaceAccess(BaseModel):
-    # admin: ADMIN_EMAILS 의 관리자, member: 워크스페이스 팀(public.users.team)의 팀원
-    access_level: Literal["admin", "member"]
+    # admin: ADMIN_EMAILS 의 관리자, member: 워크스페이스 팀(public.users.team)의 팀원,
+    # basic: 회원 명단(public.users)에 있는 다른 팀 회원 (로그인만 되고 라운지·작업장에는 못 들어간다)
+    access_level: Literal["admin", "member", "basic"]
     email: str
 
 

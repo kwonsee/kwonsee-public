@@ -22,7 +22,7 @@ router = APIRouter(prefix="/workspace")
 async def get_access(
     authorization: str | None = Header(default=None),
 ) -> WorkspaceAccess:
-    return await WorkspaceService().get_access(authorization)
+    return await WorkspaceService().get_login_access(authorization)
 
 
 @router.get("/team", response_model=WorkspaceTeam)

@@ -5,6 +5,7 @@ from uuid import uuid4
 import httpx
 from fastapi import HTTPException, UploadFile
 
+from spokes.launcher.login.interactors.login_service import loginService
 from spokes.launcher.mail.use_cases.interactors.mail_interactor import MailService
 from spokes.workspace.teamroom.domain.workspace_model import (
     MeetingFile,
@@ -125,6 +126,15 @@ class WorkspaceService:
 
     async def get_access(self, authorization: str | None) -> WorkspaceAccess:
         """관리자면 admin, 워크스페이스 팀원이면 member. 둘 다 아니면 403 으로 막는다."""
+        access = await self.get_login_access(authorization)
+        if access.access_level == "basic":
+            raise HTTPException(
+                status_code=403, detail="관리자와 작업장 팀원만 이용할 수 있습니다."
+            )
+        return access
+
+    async def get_login_access(self, authorization: str | None) -> WorkspaceAccess:
+        """로그인한 계정의 권한. 회원 명단에 있지만 작업장 팀원이 아니면 basic, 명단에도 없으면 403 이다."""
         email = await self._login_email(authorization)
         if email in self.admin_emails:
             return WorkspaceAccess(access_level="admin", email=email)
@@ -134,7 +144,10 @@ class WorkspaceService:
         }
         if email in team_emails:
             return WorkspaceAccess(access_level="member", email=email)
-        raise HTTPException(status_code=403, detail="이 계정은 로그인 권한이 없습니다.")
+        await loginService(self.supabase_url, self.supabase_key).require_membership(
+            email
+        )
+        return WorkspaceAccess(access_level="basic", email=email)
 
     async def require_admin(self, authorization: str | None) -> None:
         access = await self.get_access(authorization)

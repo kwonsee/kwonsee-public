@@ -1,7 +1,7 @@
 // 로그인 세션 스토어: 백엔드(/login, /workspace/me)가 승인한 토큰·user.id·access_level만 저장한다. 새로고침하면 비워진다.
 import { create } from "zustand";
 
-export type AccessLevel = "admin" | "member";
+export type AccessLevel = "admin" | "member" | "basic";
 export type Session = {
   accessToken: string;
   // 로그인을 연장할 때 쓰는 토큰
