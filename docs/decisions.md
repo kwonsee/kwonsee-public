@@ -18,6 +18,7 @@
 - 로그인은 멤버십(Google, Supabase 토큰)과 관리자(Cloudflare Zero Trust, 준비 중)로 나눈다.
 - 멤버십은 회원 명단 `public.users`에 이메일이 있는 계정만 로그인할 수 있다. Google 로그인을 시도하면 Supabase 인증 계정이 저절로 생기므로 인증 계정 유무로는 판단하지 않는다. 명단에 없으면 백엔드가 403으로 거절하고 토큰을 내주지 않는다. 이메일 로그인도 같은 기준이다.
 - 2팀이 아닌 회원의 권한은 `basic`이다. 로그인하면 홈으로 가고 라운지와 작업장에는 들어가지 못한다.
+- 비밀번호는 Supabase Auth에만 저장한다. 로그인한 회원은 누구나 `/account/password`에서 바꾼다(`POST /workspace/password`). 바꾸면 Supabase가 다른 로그인을 끊으므로, 지금 쓰는 로그인 토큰으로 바꿔야 로그인이 유지된다.
 - `ADMIN_EMAILS`의 관리자는 Zero Trust가 완성될 때까지만 멤버십 로그인으로 들어온다. 완성되면 `require_membership`의 예외를 없앤다.
 
 ## 라운지와 작업장

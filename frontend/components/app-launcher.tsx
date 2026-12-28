@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { GripIcon, LogIn, LogOut, Wrench } from "lucide-react";
+import { GripIcon, KeyRound, LogIn, LogOut, Wrench } from "lucide-react";
 import { SajuIcon } from "@/components/icons";
 import { useSessionStore } from "@/stores/session-store";
 import { leaveWorkshop } from "@/stores/workshop-store";
@@ -24,6 +24,8 @@ export function AppLauncher() {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const isLoggedIn = useSessionStore((state) => Boolean(state.session));
+  // 관리자는 비밀번호 없이 로그인하므로 비밀번호 변경을 보여 주지 않는다.
+  const canChangePassword = useSessionStore((state) => state.session !== null && state.session.accessLevel !== "admin");
   const logout = useSessionStore((state) => state.logout);
 
   function handleLogout() {
@@ -83,6 +85,12 @@ export function AppLauncher() {
             <Link role="menuitem" href="/login" onClick={() => setOpen(false)} className={itemClass}>
               <LogIn className="size-6" strokeWidth={1.75} />
               <span>로그인</span>
+            </Link>
+          )}
+          {canChangePassword && (
+            <Link role="menuitem" href="/account/password" onClick={() => setOpen(false)} className={itemClass}>
+              <KeyRound className="size-6" strokeWidth={1.75} />
+              <span>비밀번호</span>
             </Link>
           )}
           {APPS.map((app) => (

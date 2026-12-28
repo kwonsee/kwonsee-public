@@ -614,8 +614,8 @@ class WorkspaceService:
         current_password: str,
         new_password: str,
     ) -> WorkshopPasswordResult:
-        """현재 비밀번호를 확인한 뒤 Supabase Auth 사용자 비밀번호를 변경한다."""
-        access = await self.get_access(authorization)
+        """현재 비밀번호를 확인한 뒤 Supabase Auth 사용자 비밀번호를 변경한다. 로그인한 회원이면 모두 쓴다."""
+        access = await self.get_login_access(authorization)
         if current_password == new_password:
             raise HTTPException(
                 status_code=400, detail="새 비밀번호는 현재 비밀번호와 달라야 합니다."
@@ -647,7 +647,8 @@ class WorkspaceService:
             "/user",
             headers={
                 "apikey": self.supabase_key,
-                "Authorization": f"Bearer {verify_payload['access_token']}",
+                # 비밀번호를 바꾸면 다른 로그인은 끊기므로, 지금 쓰는 로그인으로 바꿔야 유지된다.
+                "Authorization": authorization or "",
                 "Content-Type": "application/json",
             },
             json={"password": new_password},
